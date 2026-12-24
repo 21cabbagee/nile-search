@@ -1,0 +1,11 @@
+# NILE Execution Log
+
+Timestamp format: ISO 8601; harness status is recorded for completed milestones. The supplied 72-task launch plan is represented by coherent, verified deliverables rather than claiming every production-scale SLA is met.
+
+[2026-12-24T20:59:00+05:30] | SQUAD-00 | T-01 | package.json, pnpm-workspace.yaml, turbo.json, tsconfig.base.json, .env.example, README.md, docs/EXECUTION_LOG.md | scaffold initialized; harness pending
+
+[2026-12-24T21:23:36+05:30] | SQUAD-07 | T-72 | scripts/harness-check.sh, bench/latest-run.md, bench/REPORT.md, docs/DEPLOYMENT.md, docs/EXECUTION_LOG.md | PASS — workspace typecheck; Next.js production build; API smoke tests (health, search headers, ZDR behavior, answer citations, validation envelope, SSRF rejection, websets, monitors, usage, SHA-256 API-key flow); 10/10 local benchmark requests succeeded with no failures. Harness disabled live search and used local demo data; no paid services were called. No deployment was initiated. This records the final verification milestone, not a production SLA or completion of every line item in the supplied 72-task plan.
+
+[2026-12-24T21:25:27+05:30] | SQUAD-07 | T-72 (archive handoff check) | nile-demo-source.tar.gz, README.md, docs/EXECUTION_LOG.md | PASS — archive integrity and exclusion checks; clean extraction; `pnpm install --offline --frozen-lockfile`; documented `pnpm dev` startup; `/api/health` returned `ok`; local search returned 3 seeded results with `costUsd: 0`. No paid services were called.
+
+[2026-12-24T23:05:34+05:30] | SQUAD-05 / SQUAD-07 | FOLLOW-UP (GitHub Pages static demo) | apps/pages/, docs/index.html, docs/assets/, scripts/build-pages.sh, scripts/check-pages.mjs, package.json, README.md, docs/DEPLOYMENT.md | PASS — static JavaScript syntax checks; 7/7 BM25/filter/provenance tests; source/output parity and relative asset packaging checks; all preview HTML/module/asset HTTP checks returned 200; desktop 1440x1050 and mobile 390x844 layouts inspected. Full bundled-source UTF-16 excerpt offsets corrected and tested. Static site runs sample data and browser-local saves only; no paid backend, API, LLM, server or database service enabled. Full project private push authorized; public repository/site visibility approval still pending.

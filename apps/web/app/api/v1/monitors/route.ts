@@ -1,0 +1,7 @@
+import { z } from 'zod';
+import { apiError, apiJson, gateRequest, parseJson, requestId } from '../../../../lib/http';
+import { createMonitor, listMonitors } from '../../../../lib/storage';
+export const runtime='nodejs';export const dynamic='force-dynamic';
+const input=z.object({name:z.string().min(1).max(100),query:z.string().min(1).max(1000),intervalHours:z.number().int().min(1).max(168).default(6),webhookUrl:z.union([z.string().url(),z.literal('')]).default('')});
+export async function GET(request:Request){const gate=await gateRequest(request);if(gate)return gate;const monitors=(await listMonitors()).map(({webhookSecret,...m})=>({...m,hasWebhookSecret:Boolean(webhookSecret)}));return apiJson({requestId:requestId(),monitors,scheduler:'manual demo runs; deploy a free Vercel cron only within current Hobby limits'},{costUsd:0});}
+export async function POST(request:Request){const gate=await gateRequest(request);if(gate)return gate;const id=requestId();const body=input.safeParse(await parseJson(request));if(!body.success)return apiError('INVALID_REQUEST',body.error.issues.map(x=>x.message).join('; '),400,{requestId:id});if(body.data.webhookUrl&&!body.data.webhookUrl.startsWith('https://'))return apiError('INVALID_REQUEST','Webhook URL must use HTTPS.',400,{requestId:id});const monitor=await createMonitor(body.data);const {webhookSecret,...safe}=monitor;return apiJson({requestId:id,monitor:{...safe,hasWebhookSecret:Boolean(webhookSecret)},scheduler:'manual demo runs'},{costUsd:0});}

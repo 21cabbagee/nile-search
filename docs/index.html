@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#3157ff">
+  <meta name="description" content="NILE is a free, browser-only search demo. Discover curated technical sources, inspect citations, and save what matters. Sample data, not live web search.">
+  <title>NILE — Find your next idea</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-5 7-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 0 2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L10 14M10 5H4v15h15v-6"/></symbol>
+  </defs></svg>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a href="#discover" class="wordmark" aria-label="NILE home">nile<span>↗</span></a>
+      <nav class="nav-links">
+        <a href="#discover" data-view="discover"><svg class="icon"><use href="#i-compass"/></svg><span>Discover</span></a>
+        <button id="nav-search"><svg class="icon"><use href="#i-search"/></svg><span>Search</span></button>
+        <a href="#saved" data-view="saved"><svg class="icon"><use href="#i-save"/></svg><span>Saved</span><span id="saved-count" class="nav-count">0</span></a>
+        <a href="#about" data-view="about"><svg class="icon"><use href="#i-info"/></svg><span>About NILE</span></a>
+      </nav>
+      <div class="sidebar-bottom"><a class="source-link repo-link" href="https://github.com/21cabbagee/nile-search" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-code"/></svg><span>View source</span><svg class="icon small"><use href="#i-external"/></svg></a><div class="local-profile"><span class="avatar profile-avatar">Y</span><div><b>Your space</b><span>No account needed</span></div></div></div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="topbar"><div><span class="mini-brand">nile↗</span><span id="breadcrumb">Discover</span></div><span class="demo-tag"><i></i> $0 · SAMPLE DEMO</span></header>
+      <section id="discover-view">
+        <div class="headline"><p class="eyebrow">A LITTLE CURIOSITY GOES A LONG WAY</p><h1>Find your next <em>idea.</em></h1><p class="intro">Good sources. Clear context. A place to explore.</p></div>
+        <form id="search-form" class="search-box" role="search"><svg class="icon"><use href="#i-search"/></svg><label class="sr-only" for="query">Search sample sources</label><input id="query" type="search" placeholder="What are you curious about?" maxlength="2000" autocomplete="off"><kbd>/</kbd><button type="submit" aria-label="Run search"><svg class="icon"><use href="#i-arrow"/></svg></button></form>
+        <div class="query-suggestions"><span>Try</span><button data-query="React">React routing</button><button data-query="SQLite">Local databases</button><button data-query="BM25">Hybrid search</button></div>
+        <div class="topic-row" id="topic-filters" aria-label="Filter sources by topic"></div>
+        <section class="spotlight" aria-label="Featured collection"><img src="./assets/discover-wave.jpg" alt="" class="spotlight-image"><div class="spotlight-copy"><span class="spotlight-label">THE BUILDERS' COLLECTION</span><h2>Less noise.<br>More signal.</h2><p>The tools and ideas behind<br>thoughtful software.</p><button id="explore-dev">Explore development <svg class="icon"><use href="#i-arrow"/></svg></button></div><div class="spotlight-orbit" aria-hidden="true"><span class="orbit-chip">{ }</span><span class="orbit-chip">SQL</span><span class="orbit-chip">↗</span><div class="orbit-note">Ideas worth<br><em>building on.</em></div></div></section>
+      </section>
+      <section id="about-view" hidden class="about-view"><p class="eyebrow">SEARCH, WITH CONTEXT</p><h1>A small demo.<br><em>A clear purpose.</em></h1><p class="intro">NILE helps you explore technical sources without losing the evidence behind them.</p><div class="about-block"><h2>Made for curiosity</h2><p>This educational site searches ten bundled summaries from the NILE demo corpus using BM25 ranking. Source cards link to real reference pages. The summaries are sample snapshots, not a live web index or current-source verification.</p></div><div class="about-block"><h2>Your browser. Your space.</h2><p>Saved source IDs stay in this browser's local storage. No account, analytics, model API, server, or database is connected. GitHub Pages may retain hosting/network logs independently of this demo.</p><button id="clear-data" class="secondary-button">Clear local saved items</button></div><div class="about-block"><h2>The full NILE engine</h2><p>The repository also includes a local Next.js API demo with extraction, hybrid retrieval, SDKs and benchmark tools. GitHub Pages serves only this static experience; it cannot run those server endpoints.</p><a class="text-link repo-link" href="https://github.com/21cabbagee/nile-search" target="_blank" rel="noopener noreferrer">Explore the source <svg class="icon"><use href="#i-external"/></svg></a></div><p class="fine-print">Original NILE interface, inspired by familiar social navigation. Not affiliated with Instagram or Meta. Educational sample-data demo; no commercial transactions.</p></section>
+      <section id="feed-section" aria-labelledby="feed-title"><div class="section-heading"><div><h2 id="feed-title">For the curious</h2><p id="feed-description">A handpicked starting point for your next rabbit hole.</p></div><span id="result-count" class="result-count"></span></div><div id="results" class="results"></div><div id="empty-state" class="empty-state" hidden><svg class="icon"><use href="#i-search"/></svg><h3 id="empty-title">Nothing here yet</h3><p id="empty-message"></p><button id="reset-search" class="secondary-button">Explore all sources</button></div></section>
+      <footer class="main-footer"><span>Made for discovery. Built to stay free.</span><span>NILE · Educational sample demo</span></footer>
+    </main>
+    <aside class="right-panel" aria-label="Discovery context"><div class="right-header"><span class="avatar tiny-avatar">N</span><div><b>Your daily dose of discovery</b><span>A little less scrolling. A little more learning.</span></div></div><section class="how-card"><span class="card-kicker">THE NILE WAY</span><h2>Follow the<br><em>evidence.</em></h2><div class="how-step"><span>01</span><div><b>Ask a better question</b><p>Search across a curated sample corpus.</p></div></div><div class="how-step"><span>02</span><div><b>See where it comes from</b><p>Open citations and exact source spans.</p></div></div><div class="how-step"><span>03</span><div><b>Keep the good stuff</b><p>Save sources in your browser, just for you.</p></div></div></section><section class="trending"><h3>Explore a little further</h3><button data-query="React"><span class="trend-avatar blue">R</span><span><b>Modern development</b><small>React · routing · extraction</small></span><svg class="icon small"><use href="#i-arrow"/></svg></button><button data-query="BM25"><span class="trend-avatar coral">B</span><span><b>Search, under the hood</b><small>BM25 · relevance · retrieval</small></span><svg class="icon small"><use href="#i-arrow"/></svg></button><button data-query="private"><span class="trend-avatar mint">S</span><span><b>Safer by design</b><small>SSRF · HTTP · local storage</small></span><svg class="icon small"><use href="#i-arrow"/></svg></button></section><div class="privacy-note"><svg class="icon"><use href="#i-check"/></svg><div><b>No key. No card. No catch.</b><p>All demo features run in your browser.</p></div></div><p class="right-footer">Sample data only · No live web search<br>Independent of Instagram and Meta</p></aside>
+  </div>
+  <dialog id="source-dialog" aria-labelledby="dialog-title"><div class="dialog-header"><span class="eyebrow">SOURCE & PROVENANCE</span><button id="close-dialog" aria-label="Close source details"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="dialog-title"></h2><p id="dialog-domain" class="dialog-domain"></p><span class="snapshot-tag">Bundled sample snapshot · 24 Dec 2026</span><div class="provenance-label">EXACT SOURCE SPAN <span id="span-label"></span></div><blockquote id="dialog-highlight"></blockquote><details open><summary>Full bundled source text</summary><p id="dialog-text"></p></details><p class="fine-print">Offsets are UTF-16 positions in the bundled summary above. This is not proof that the live page currently contains this exact summary.</p><div class="dialog-actions"><a id="dialog-link" target="_blank" rel="noopener noreferrer" class="primary-button">Open source <svg class="icon"><use href="#i-external"/></svg></a><button id="dialog-save" class="secondary-button">Save source</button></div></dialog>
+  <div id="toast" role="status" aria-live="polite" class="toast"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

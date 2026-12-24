@@ -1,0 +1,21 @@
+{
+  "name": "nile-autonomous-search",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.26.0",
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "dev": "pnpm build:packages && pnpm --filter @nile/web dev",
+    "build:packages": "pnpm --filter @nile/shared build && pnpm --filter @nile/engine build && pnpm --filter @nile/crawler build && pnpm --filter @nile/sdk build",
+    "build": "pnpm build:packages && pnpm --filter @nile/web build",
+    "start": "pnpm --filter @nile/web start",
+    "lint": "pnpm typecheck",
+    "typecheck": "pnpm --filter @nile/shared build && pnpm --filter @nile/engine build && pnpm --filter @nile/crawler build && pnpm --filter @nile/sdk build && pnpm --filter @nile/shared typecheck && pnpm --filter @nile/engine typecheck && pnpm --filter @nile/crawler typecheck && pnpm --filter @nile/sdk typecheck && pnpm --filter @nile/web typecheck",
+    "test": "pnpm --filter @nile/shared test && pnpm --filter @nile/engine test && node scripts/smoke-test.mjs",
+    "bench": "node bench/run_bench.mjs --limit 10",
+    "harness": "bash scripts/harness-check.sh",
+    "pages:dev": "pnpm --filter @nile/pages dev",
+    "pages:test": "pnpm --filter @nile/pages check && pnpm --filter @nile/pages test",
+    "pages:build": "bash scripts/build-pages.sh"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@nile/pages",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 3000 --bind 0.0.0.0 --directory site",
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check site/app.js && node --check site/search.mjs && node --check site/corpus.mjs"
+  }
+}

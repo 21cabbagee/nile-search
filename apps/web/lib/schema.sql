@@ -1,0 +1,5 @@
+PRAGMA journal_mode = WAL;
+CREATE TABLE IF NOT EXISTS usage_ledger (id TEXT PRIMARY KEY, endpoint TEXT NOT NULL, mode TEXT NOT NULL, latency_ms INTEGER NOT NULL, cost_usd REAL NOT NULL, tokens_saved INTEGER NOT NULL DEFAULT 0, zdr INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS websets (id TEXT PRIMARY KEY, name TEXT NOT NULL, criteria TEXT NOT NULL, status TEXT NOT NULL, schema_json TEXT NOT NULL, results_json TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS monitors (id TEXT PRIMARY KEY, name TEXT NOT NULL, query TEXT NOT NULL, interval_hours INTEGER NOT NULL, webhook_url TEXT NOT NULL, webhook_secret TEXT NOT NULL, active INTEGER NOT NULL, last_seen_json TEXT NOT NULL, history_json TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS api_keys (id TEXT PRIMARY KEY, key_hash TEXT NOT NULL UNIQUE, key_prefix TEXT NOT NULL, label TEXT NOT NULL, revoked INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);

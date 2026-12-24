@@ -1,0 +1,375 @@
+openapi: 3.1.0
+info:
+  title: NILE Demo API
+  version: 1.0.0
+  description: >-
+    Zero-cost search and extraction demo. Search uses local BM25 and deterministic
+    feature-hash ranking with reciprocal-rank fusion plus optional public HTML results.
+    No paid model or enrichment API is configured. Every /api/v1 response includes
+    X-Nile-Request-Id, X-Nile-Mode-Used, X-Nile-Latency-Ms, X-Nile-Cost-USD,
+    X-Nile-Tokens-Saved, X-Nile-Freshness-Hit, and X-Nile-ZDR.
+servers:
+  - url: http://localhost:3000
+    description: Local development
+security: []
+paths:
+  /api/health:
+    get:
+      operationId: health
+      responses:
+        '200':
+          description: Health and demo configuration
+  /api/v1/search:
+    post:
+      operationId: search
+      summary: Search the local index and optionally public HTML results
+      description: All /api/v1 responses include X-Nile-Request-Id, X-Nile-Mode-Used, X-Nile-Latency-Ms, X-Nile-Cost-USD, X-Nile-Tokens-Saved, X-Nile-Freshness-Hit, and X-Nile-ZDR headers.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SearchRequest'}
+      responses:
+        '200':
+          description: Ranked results with provenance spans
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SearchResponse'}
+        '400': {$ref: '#/components/responses/ApiError'}
+        '401': {$ref: '#/components/responses/ApiError'}
+        '429': {$ref: '#/components/responses/ApiError'}
+        '504': {$ref: '#/components/responses/ApiError'}
+  /api/v1/contents:
+    post:
+      operationId: contents
+      summary: Fetch and clean one public page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [url]
+              properties:
+                url: {type: string, format: uri}
+                maxTokens: {type: integer, minimum: 100, maximum: 16000, default: 1200}
+                zdr: {type: boolean, default: false}
+      responses:
+        '200':
+          description: Token-budgeted text with source provenance
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requestId, url, title, fetchedAt, text, spanStart, spanEnd, tokensSaved]
+                properties:
+                  requestId: {type: string}
+                  url: {type: string, format: uri}
+                  title: {type: string}
+                  fetchedAt: {type: string, format: date-time}
+                  text: {type: string}
+                  spanStart: {type: integer}
+                  spanEnd: {type: integer}
+                  rawTokenEstimate: {type: integer}
+                  cleanTokenEstimate: {type: integer}
+                  tokensSaved: {type: integer}
+                  zdr: {type: boolean}
+        '400': {$ref: '#/components/responses/ApiError'}
+        '422': {$ref: '#/components/responses/ApiError'}
+        '504': {$ref: '#/components/responses/ApiError'}
+  /api/v1/answer:
+    post:
+      operationId: answer
+      summary: Build an extractive answer from ranked evidence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [query]
+              properties:
+                query: {type: string, minLength: 1, maxLength: 2000}
+                mode: {$ref: '#/components/schemas/SearchMode'}
+                budgetMs: {type: integer, minimum: 100, maximum: 60000, default: 1200}
+                numResults: {type: integer, minimum: 1, maximum: 10, default: 5}
+                maxTokens: {type: integer, minimum: 100, maximum: 16000, default: 1000}
+                zdr: {type: boolean, default: false}
+      responses:
+        '200':
+          description: Extractive text and exact source spans
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requestId, answer, citations, modeUsed, latencyMs, costUsd, tokensSaved, freshnessHit, zdr]
+                properties:
+                  requestId: {type: string}
+                  answer: {type: string}
+                  citations: {type: array, items: {$ref: '#/components/schemas/Citation'}}
+                  modeUsed: {$ref: '#/components/schemas/SearchMode'}
+                  latencyMs: {type: integer}
+                  costUsd: {type: number, const: 0}
+                  tokensSaved: {type: integer}
+                  freshnessHit: {$ref: '#/components/schemas/Freshness'}
+                  zdr: {type: boolean}
+        '400': {$ref: '#/components/responses/ApiError'}
+        '504': {$ref: '#/components/responses/ApiError'}
+  /api/v1/decisions:
+    post:
+      operationId: decisions
+      summary: Score evidence against questions with deterministic local logic
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [query, decisions]
+              properties:
+                query: {type: string, minLength: 1, maxLength: 2000}
+                decisions: {type: array, minItems: 1, maxItems: 20, items: {type: string, minLength: 1, maxLength: 300}}
+                zdr: {type: boolean, default: false}
+      responses:
+        '200':
+          description: Rule-based verdicts with evidence spans
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  requestId: {type: string}
+                  decisions: {type: array, items: {$ref: '#/components/schemas/DecisionResult'}}
+                  results: {type: array, items: {$ref: '#/components/schemas/SearchResultItem'}}
+                  modeUsed: {$ref: '#/components/schemas/SearchMode'}
+                  latencyMs: {type: integer}
+                  costUsd: {type: number, const: 0}
+                  tokensSaved: {type: integer}
+                  freshnessHit: {$ref: '#/components/schemas/Freshness'}
+                  zdr: {type: boolean}
+        '400': {$ref: '#/components/responses/ApiError'}
+        '504': {$ref: '#/components/responses/ApiError'}
+  /api/v1/usage:
+    get:
+      operationId: usage
+      responses:
+        '200':
+          description: Metadata-only usage ledger; ZDR requests excluded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  requestId: {type: string}
+                  summary: {type: object}
+                  ledger: {type: array, items: {type: object}}
+                  costUsd: {type: number, const: 0}
+  /api/v1/websets:
+    get:
+      operationId: listWebsets
+      responses:
+        '200': {description: Persisted websets}
+    post:
+      operationId: createWebset
+      summary: Create a dataset with deterministic local enrichment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, criteria]
+              properties:
+                name: {type: string, minLength: 1, maxLength: 100}
+                criteria: {type: string, minLength: 3, maxLength: 1000}
+                schema: {type: array, maxItems: 12, items: {type: string, maxLength: 50}, default: [title, url, domain, snippet]}
+      responses:
+        '200': {description: Created webset and source-linked result rows}
+        '400': {$ref: '#/components/responses/ApiError'}
+        '504': {$ref: '#/components/responses/ApiError'}
+  /api/v1/monitors:
+    get:
+      operationId: listMonitors
+      responses:
+        '200': {description: Saved monitor definitions; runs are manual in the demo}
+    post:
+      operationId: createMonitor
+      summary: Save a monitor definition
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, query]
+              properties:
+                name: {type: string, minLength: 1, maxLength: 100}
+                query: {type: string, minLength: 1, maxLength: 1000}
+                intervalHours: {type: integer, minimum: 1, maximum: 168, default: 6}
+                webhookUrl: {type: string, format: uri, description: Optional HTTPS URL; the demo generates preview signatures but does not send outbound requests.}
+      responses:
+        '200': {description: Created monitor definition}
+        '400': {$ref: '#/components/responses/ApiError'}
+  /api/v1/monitors/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: {type: string, format: uuid}
+    post:
+      operationId: runMonitor
+      summary: Run a monitor manually and return a signed event preview
+      responses:
+        '200': {description: HMAC-SHA256 signed preview; no outbound webhook is sent}
+        '404': {$ref: '#/components/responses/ApiError'}
+    patch:
+      operationId: setMonitorActive
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [active]
+              properties: {active: {type: boolean}}
+      responses:
+        '200': {description: Updated monitor state}
+        '404': {$ref: '#/components/responses/ApiError'}
+    delete:
+      operationId: deleteMonitor
+      responses:
+        '200': {description: Monitor deleted}
+  /api/v1/keys:
+    get:
+      operationId: listApiKeys
+      responses:
+        '200': {description: Key prefixes and metadata; secret values are never returned}
+    post:
+      operationId: createApiKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {label: {type: string, minLength: 1, maxLength: 60, default: Development key}}
+      responses:
+        '200': {description: Generated key returned once; only SHA-256 hash stored}
+    delete:
+      operationId: revokeApiKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id]
+              properties: {id: {type: string, format: uuid}}
+      responses:
+        '200': {description: Key revoked}
+components:
+  securitySchemes:
+    BearerAuth: {type: http, scheme: bearer, description: Optional; activated only when NILE_REQUIRE_API_KEY=true}
+  responses:
+    ApiError:
+      description: Standard NILE error envelope
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+  schemas:
+    SearchMode: {type: string, enum: [lite, auto, deep, reasoning]}
+    Freshness: {type: string, enum: [index, live, hybrid]}
+    SearchRequest:
+      type: object
+      additionalProperties: false
+      required: [query]
+      properties:
+        query: {type: string, minLength: 1, maxLength: 2000}
+        mode: {$ref: '#/components/schemas/SearchMode', default: auto}
+        budgetMs: {type: integer, minimum: 100, maximum: 60000, default: 800}
+        numResults: {type: integer, minimum: 1, maximum: 50, default: 10}
+        category: {type: string, enum: [general, company, people, research_paper, github, news, financial_report, legal], default: general}
+        maxAgeHours: {type: integer, minimum: 1, maximum: 8760}
+        includeDomains: {type: array, items: {type: string}, default: []}
+        excludeDomains: {type: array, items: {type: string}, default: []}
+        contents:
+          type: object
+          properties:
+            highlights: {type: boolean, default: true}
+            text: {type: boolean, default: false}
+            maxTokens: {type: integer, minimum: 100, maximum: 16000, default: 1200}
+        decisions: {type: array, maxItems: 100, items: {type: string, minLength: 1, maxLength: 300}, default: []}
+        zdr: {type: boolean, default: false}
+    HighlightSpan:
+      type: object
+      required: [text, spanStart, spanEnd, confidence]
+      properties:
+        text: {type: string}
+        spanStart: {type: integer, description: UTF-16 offset in the source document text}
+        spanEnd: {type: integer, description: Exclusive UTF-16 offset in the source document text}
+        confidence: {type: number, minimum: 0, maximum: 1}
+    DecisionResult:
+      type: object
+      required: [question, probability, verdict]
+      properties:
+        question: {type: string}
+        probability: {type: number, minimum: 0, maximum: 1}
+        verdict: {type: boolean}
+        evidenceSpan: {type: object, properties: {start: {type: integer}, end: {type: integer}}}
+        sourceUrl: {type: string, format: uri}
+        fetchedAt: {type: string, format: date-time}
+        spanStart: {type: integer}
+        spanEnd: {type: integer}
+    SearchResultItem:
+      type: object
+      required: [id, url, title, category, fetchedAt, score, source, highlights]
+      properties:
+        id: {type: string}
+        url: {type: string, format: uri}
+        title: {type: string}
+        category: {type: string}
+        publishedAt: {type: [string, 'null'], format: date-time}
+        fetchedAt: {type: string, format: date-time}
+        score: {type: number}
+        source: {type: string, enum: [index, live, hybrid]}
+        highlights: {type: array, items: {$ref: '#/components/schemas/HighlightSpan'}}
+        text: {type: string}
+        decisions: {type: array, items: {$ref: '#/components/schemas/DecisionResult'}}
+    SearchResponse:
+      type: object
+      required: [requestId, modeUsed, latencyMs, costUsd, tokensSaved, freshnessHit, zdr, results]
+      properties:
+        requestId: {type: string}
+        modeUsed: {$ref: '#/components/schemas/SearchMode'}
+        latencyMs: {type: integer}
+        costUsd: {type: number, const: 0}
+        tokensSaved: {type: integer}
+        freshnessHit: {$ref: '#/components/schemas/Freshness'}
+        zdr: {type: boolean}
+        results: {type: array, items: {$ref: '#/components/schemas/SearchResultItem'}}
+    Citation:
+      type: object
+      required: [text, sourceUrl, fetchedAt, spanStart, spanEnd, confidence]
+      properties:
+        text: {type: string}
+        sourceUrl: {type: string, format: uri}
+        fetchedAt: {type: string, format: date-time}
+        spanStart: {type: integer}
+        spanEnd: {type: integer}
+        confidence: {type: number, minimum: 0, maximum: 1}
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: {type: string, enum: [SPEND_CAP_EXCEEDED, RATE_LIMITED, INVALID_REQUEST, UNAUTHORIZED, UPSTREAM_TIMEOUT]}
+            message: {type: string}
+            requestId: {type: string}
