@@ -4,7 +4,7 @@ NILE is a zero-cost, self-hostable search and extraction demo for AI agents. It 
 
 ## Website
 
-**GitHub Pages publication is pending the owner's public-visibility choice.** Intended site URL: [NILE Search — GitHub Pages](https://21cabbagee.github.io/nile-search/). Do not assume this link is live until the deployment is verified.
+**Live:** [NILE Search — GitHub Pages](https://21cabbagee.github.io/nile-search/). The site is published from `main` → `/docs` in the [public source repository](https://github.com/21cabbagee/nile-search).
 
 The polished static experience is in `apps/pages/site`. It has responsive social-inspired navigation, instant BM25 search over ten bundled source summaries, topic filters, citation details, and saved sources in browser-local storage. It uses original NILE branding and is not affiliated with Instagram or Meta. No account, paid API, runtime database, telemetry, or live web search is connected. GitHub Pages serves this educational sample-data demo only; it cannot run the Next.js API endpoints.
 

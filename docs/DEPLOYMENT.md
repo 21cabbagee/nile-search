@@ -1,12 +1,12 @@
 # Free-only deployment notes
 
-This is a $0 demo deployment guide. **No deployment has been initiated.** Do not enable a paid plan, paid add-on, or metered API to follow these steps. Stop if a provider asks for an upgrade or payment method that is not already approved for this experiment.
+This is a $0 demo deployment guide. The GitHub Pages demo is live; the optional Vercel deployment described below has not been initiated. Do not enable a paid plan, paid add-on, or metered API to follow these steps. Stop if a provider asks for an upgrade or payment method that is not already approved for this experiment.
 
 ## GitHub Pages static demo
 
-The user's requested GitHub Pages experience is a separate browser-only educational demo in `apps/pages/site`. `pnpm pages:build` validates and copies its static files into `docs/`, including `.nojekyll`; Pages can publish from `main` and `/docs`. No Actions workflow, paid runner, backend service or billing setup is added by this project. The source is initially pushed privately; public publication is pending the owner's visibility choice.
+The user's requested GitHub Pages experience is a separate browser-only educational demo in `apps/pages/site`. It is live at [https://21cabbagee.github.io/nile-search/](https://21cabbagee.github.io/nile-search/), published from `main` and `/docs` in the public repository. `pnpm pages:build` validates and copies its static files into `docs/`, including `.nojekyll`. No Actions workflow, paid runner, backend service or billing setup is added by this project.
 
-GitHub's official [Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages), checked on 2026-12-24, says Pages is available from public repositories on GitHub Free. Private-repository Pages needs an eligible paid plan, so it is not used for this $0 project. Publication will make the static site public, and a full-source public repository will also expose docs and pitch drafts; confirm that visibility before publishing.
+GitHub's official [Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages), checked on 2026-12-24, says Pages is available from public repositories on GitHub Free. Private-repository Pages needs an eligible paid plan, so it is not used for this $0 project. The full-source repository and static site are public with the owner's authorization, so repository docs and pitch drafts are publicly visible as well.
 
 The hosted demo searches ten bundled summaries and saves IDs in browser-local storage. It does not execute `/api/v1`, extract arbitrary remote URLs, run monitors, call an LLM, or promise current live data. The full API demo remains available locally. GitHub retains network/security logs independently; browser-local storage is not a hosting ZDR guarantee.
 
